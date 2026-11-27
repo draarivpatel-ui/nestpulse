@@ -54,8 +54,8 @@ capacity math and the Memory Fit budget. Pick a labeled bit error rate class
 (consumer, NAS, or enterprise grade media at 1e-14, 1e-15, or 1e-16 nominal)
 and the lab compares all five RAID levels on rebuild hours, usable capacity,
 and the probability that an unrecoverable read error interrupts a rebuild. An
-SVG chart sweeps drive sizes from 2 TB to 24 TB for RAID 5, 6, and 10, with
-keyboard focusable data points. An export bar stamps one canonical SHA-256
+SVG chart sweeps drive sizes from 2 TB to 24 TB for RAID 5, 6, and 10 when the
+current drive count can build each level, with keyboard focusable data points. An export bar stamps one canonical SHA-256
 digest over the whole snapshot and emits the same fingerprint in the JSON,
 CSV, and Markdown downloads, an on page verifier recomputes the digest to
 demonstrate tamper detection, a `#np=` bookmark codec encodes and restores
@@ -212,7 +212,7 @@ Built by Aariv Patel. MIT licensed, see `LICENSE`.
 
 ## November 24 local verification
 
-396 Node tests passed, 0 failed, 0 skipped, 0 cancelled.
+398 Node tests passed, 0 failed, 0 skipped, 0 cancelled.
 
 `npm test` runs `node --test tests/*.test.js`. The explicit file pattern works
 on Node v26.8.1, where a bare tests directory was treated as a module path.

@@ -144,6 +144,13 @@ test('Rules fire exactly when every condition matches the log', () => {
   assert.deepEqual(run.reports[0].exampleTimes, ['2026-01-12T08:00', '2026-01-12T15:00']);
 });
 
+test('Sensor equality accepts numeric strings exactly like interval math does', () => {
+  const rule = mkRule('eq', 'Exactly warm', [sens('livingTemp', '==', '25')], [act('fan', 'on')]);
+  const log = { t: '2026-01-12T12:00', livingTemp: 25, devices: {} };
+  assert.equal(ruleForge.validateRule(rule).length, 0);
+  assert.equal(ruleForge.ruleMatchesLog(rule, log), true);
+});
+
 test('Overnight rules count the night hours', () => {
   const logs = [
     { t: '2026-01-12T23:30' },

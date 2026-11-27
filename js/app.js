@@ -726,13 +726,19 @@
     svg.appendChild(axisY);
 
     const plotted = [];
+    const drawableSeries = sweep.series.filter(function (series) {
+      return series.points.some(function (point) { return point.p !== null && Number.isFinite(point.p); });
+    });
+    const unavailableLabels = sweep.series.filter(function (series) {
+      return drawableSeries.indexOf(series) < 0;
+    }).map(function (series) { return SWEEP_NAMES[series.level]; });
     const announcePoint = function (series, point) {
       readout.textContent = SWEEP_NAMES[series.level] + ' at ' + point.driveTb + ' TB: '
         + fmtProbPercent(point.p) + ' rebuild loss risk at ' + berClassLabel(berExp)
         + ', reading ' + plural(NestPulseLab.rebuildDrivesRead(series.level, sweep.state.drives), 'drive')
         + ' end to end.';
     };
-    for (const series of sweep.series) {
+    for (const series of drawableSeries) {
       const pts = series.points.map(function (p) {
         return xOf(p.driveTb).toFixed(2) + ',' + yOf(p.p).toFixed(2);
       });
@@ -804,7 +810,7 @@
     });
 
     const legend = el('p', 'chart-legend mono');
-    for (const series of sweep.series) {
+    for (const series of drawableSeries) {
       const item = el('span', 'chart-legend-item');
       const swatch = el('i', 'chart-swatch');
       swatch.setAttribute('aria-hidden', 'true');
@@ -815,6 +821,10 @@
     }
     host.appendChild(svg);
     host.appendChild(legend);
+    if (unavailableLabels.length) {
+      host.appendChild(el('p', 'chart-note', 'No risk curve is drawn for '
+        + unavailableLabels.join(' or ') + ' because the current drive count cannot build that level.'));
+    }
   }
 
   function initResilience() {

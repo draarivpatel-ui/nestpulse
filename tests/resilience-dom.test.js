@@ -307,3 +307,16 @@ test('DOM R31: interactive sweep chart exposes group semantics and keyboard acti
   point.fire('keydown', { key: 'Enter' });
   assert.notEqual(env.getEl('lab-sweep-readout').textContent, before);
 });
+
+test('DOM R32: an unavailable RAID level is never plotted as low risk', () => {
+  const env = boot();
+  env.getEl('drive-count').value = '5';
+  env.getEl('drive-count').fire('input');
+  const chart = env.getEl('lab-chart');
+  assert.equal(chart.querySelectorAll('.chart-line').length, 2);
+  const points = chart.querySelectorAll('.ure-point');
+  assert.equal(points.length, 24);
+  assert.equal(points.some((p) => /RAID 10/.test(p.getAttribute('aria-label'))), false);
+  assert.match(chart.text, /No risk curve is drawn for RAID 10/);
+  assert.equal(/null drives/.test(env.getEl('lab-sweep-readout').textContent), false);
+});

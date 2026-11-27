@@ -457,7 +457,7 @@
       }
       if (cond.type === 'sensor') {
         const value = log[cond.sensor];
-        return typeof value === 'number' && compareValue(value, cond.op, cond.value);
+        return typeof value === 'number' && compareValue(value, cond.op, Number(cond.value));
       }
       if (cond.type === 'device') {
         return Boolean(log.devices) && log.devices[cond.device] === cond.state;
