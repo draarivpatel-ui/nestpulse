@@ -19,8 +19,8 @@ Test suite: `node:test` under `tests/`, covering RAID math, model fit math, dedu
 
 Final run of `node --test --test-concurrency=1 tests/*.test.js` on Node v26.8.1:
 
-- Test files: 11 (dom-smoke, hardening, insights-dom, insights, models, raid, resilience-dom, resilience-lab, rules, tidy, ui)
-- Tests: 388 passing, 0 failing, 0 skipped
+- Test files: 13 (craft-print-motion, dom-smoke, hardening, insights-dom, insights, models, raid, resilience-dom, resilience-lab, rules, social-preview, tidy, ui)
+- Tests: 400 passing, 0 failing, 0 skipped
 - Duration: about 1.5 seconds, no network
 
 Shipped demo outputs verified in the same run: the 57 item library plans 10 actions for 0.72 GB at the default 50 percent threshold with 3 proposals suppressed; the rule dry run predicts 4 conflicts (1 shadowed, 3 contradictions) and 1 validation note; 11 of 14 catalog models fit an 8 GB budget at 8192 tokens.
@@ -40,7 +40,7 @@ Shipped demo outputs verified in the same run: the 57 item library plans 10 acti
 - Show your work, everywhere: every panel prints its arithmetic, from the 4 x 8 TB parity line to the bits per weight and KV cache sentence behind each model verdict, so judges can check the numbers by hand.
 - A rule conflict detector that admits what it cannot see: it predicts contradictions, shadowing, and duplicates from time windows, sensor ranges, and device states, then replays 72 hours of synthetic logs and reports which predicted clashes never actually happened.
 - Honesty as a feature: a labeled synthetic library and log generator, TB versus TiB breakdowns, planning approximation notes on every model, and a demo dataset chip wherever synthetic data is used.
-- Verified, not vibes: 388 node:test cases across eleven test suites (including math, frontier regressions, resilience exports, and DOM-shimmed UI interaction tests), running locally with zero installs and zero network.
+- Verified, not vibes: 400 node:test cases across thirteen test suites (including math, frontier regressions, resilience exports, and DOM-shimmed UI interaction tests), running locally with zero installs and zero network.
 
 ## Refinement pass 2026-10-24
 
