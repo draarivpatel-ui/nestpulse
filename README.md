@@ -4,6 +4,10 @@ A command center dashboard concept for a personal home NAS: six working
 planners that run entirely in the browser, on a labeled demo dataset, with
 zero dependencies and zero network calls.
 
+**Live demo:** <https://draarivpatel-ui.github.io/nestpulse/>
+
+**Devpost submission copy:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
+
 NestPulse was built by Aariv Patel for the UGREEN Hackathon 2026, Automate Your
 Workflow track. It is positioned as the browser UI for a self-hosted box. No
 NAS hardware is connected, nothing is scanned on your machine, and no vendor
@@ -191,6 +195,7 @@ js/app.js             panel rendering, no frameworks
 tests/                math, invariant, regression, DOM and live UI suites
 tests/helpers/dom.js  a zero dependency DOM shim that runs app.js
 DEVPOST_UPGRADE.md    the upgrade log and exact verification commands
+DEVPOST_SUBMISSION.md  judge ready submission copy and demo script
 ```
 
 ## Verification
