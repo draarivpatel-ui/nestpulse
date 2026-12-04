@@ -66,6 +66,13 @@ demonstrate tamper detection, a `#np=` bookmark codec encodes and restores
 the full dashboard state in the URL hash, and an in page runner executes 17
 deterministic self tests.
 
+**Judge demo.** A **Run 30s Judge Demo** button above the fold walks the bench
+through six moves, five seconds apart: Storage Doctor, Memory Fit, Tidy Plans,
+Rule Forge, the Resilience Lab, and the digest with its self tests. Each line
+in the live proof card is computed by the shipped math modules on the values
+the page already holds, so the proof follows the controls, and the closing
+verdict is derived from those six moves. A second press jumps to the verdict.
+
 ## Run it
 
 Open `index.html` in any modern browser. There is no build step, no install,

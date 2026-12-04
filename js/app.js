@@ -855,6 +855,9 @@
       for (const btn of berButtons) {
         btn.setAttribute('aria-pressed', Number(btn.getAttribute('data-ber')) === berExp ? 'true' : 'false');
       }
+      /* Published on the panel so the judge demo reads the class actually in use,
+         including a class restored from a bookmark that matches no button. */
+      live.setAttribute('data-ber-exp', String(berExp));
     }
 
     const render = function () {
@@ -1035,6 +1038,272 @@
     render();
   }
 
+  /* -------------------------------- Judge demo ------------------------------ */
+
+  /* Six moves, five seconds apart, each worked out by the shipped math modules on
+     the values the page already holds. Nothing is written ahead of time, so the
+     proof changes when the controls change. A second press jumps to the end. */
+
+  const JUDGE_MOVES = 6;
+  const JUDGE_GAP_MS = 5000;
+  const JUDGE_NAMES = [
+    'Storage Doctor',
+    'Memory Fit',
+    'Tidy Plans',
+    'Rule Forge',
+    'Resilience and URE Lab',
+    'Digest and self tests',
+  ];
+
+  function judgeLedClass(state) {
+    if (state === 'done') { return 'led led-ok'; }
+    if (state === 'now') { return 'led led-ok led-breathe'; }
+    if (state === 'no') { return 'led led-fault'; }
+    return 'led led-dim';
+  }
+
+  function judgeInputs() {
+    const labLive = $('lab-live');
+    const publishedBer = labLive ? Number(labLive.getAttribute('data-ber-exp')) : NaN;
+    return {
+      drives: Math.round(Number($('drive-count').value)),
+      driveTb: Number($('drive-size').value),
+      rebuildMbps: Number($('rebuild-speed').value),
+      ramGb: Math.max(0, Number($('ram-budget').value) || 0),
+      tokens: Number($('context-tokens').value),
+      minConfidence: Number($('tidy-confidence').value),
+      keepNewest: $('keep-newest').checked,
+      screenshotCutoff: $('screenshot-cutoff').value,
+      berExp: Number.isFinite(publishedBer) ? publishedBer : 14,
+    };
+  }
+
+  function judgeStorage(s) {
+    if (!Number.isFinite(s.drives) || s.drives < 1) {
+      return 'Drive count needs to be a positive whole number to see capacity math.';
+    }
+    const pick = { drives: s.drives, driveTb: s.driveTb, rebuildMbps: s.rebuildMbps };
+    const r5 = NestPulseRaid.computeRaid(Object.assign({ level: '5' }, pick));
+    const r6 = NestPulseRaid.computeRaid(Object.assign({ level: '6' }, pick));
+    if (!r5.ok || !r6.ok) {
+      return s.drives + ' drives of ' + s.driveTb + ' TB: ' + (r5.ok ? r6.error : r5.error);
+    }
+    const one = (r) => r.usableTb.toFixed(1) + ' TB usable (' + Math.round(r.efficiency * 100) + ' percent), rebuild '
+      + fmtHours(r.rebuildHours);
+    return s.drives + ' drives of ' + s.driveTb + ' TB at ' + s.rebuildMbps + ' MB per second: RAID 5 gives '
+      + one(r5) + '; RAID 6 gives ' + one(r6) + ' and survives ' + plural(r6.guaranteedFaultTolerance, 'drive') + '.';
+  }
+
+  function judgeMemory(s) {
+    const budgetBytes = s.ramGb * 1e9;
+    let fitCount = 0;
+    let largest = null;
+    for (const model of NestPulseModels.CATALOG) {
+      const best = NestPulseModels.bestQuant(model, budgetBytes, s.tokens);
+      if (!best) { continue; }
+      fitCount += 1;
+      if (!largest || model.params > largest.model.params) { largest = { model: model, best: best }; }
+    }
+    const total = NestPulseModels.CATALOG.length;
+    if (!largest) {
+      return '0 of ' + total + ' catalog entries fit ' + s.ramGb + ' GB at '
+        + s.tokens.toLocaleString('en-US') + ' tokens. Nothing to trim.';
+    }
+    const check = NestPulseModels.fitCheck(largest.model, largest.best, budgetBytes, s.tokens);
+    return fitCount + ' of ' + total + ' catalog entries fit ' + s.ramGb + ' GB at '
+      + s.tokens.toLocaleString('en-US') + ' tokens. The largest that fits is ' + largest.model.name
+      + ' at ' + largest.best.label + ', ' + fmtBytes(check.totalBytes) + ' of the budget ('
+      + Math.round(check.utilization * 100) + ' percent used).';
+  }
+
+  function judgeTidy(s) {
+    const plan = NestPulseTidy.planCleanup(NestPulseLibrary.manifest, {
+      minConfidence: s.minConfidence,
+      keepNewest: s.keepNewest,
+      screenshotCutoff: s.screenshotCutoff,
+    });
+    const summary = NestPulseTidy.summarizeLibrary(NestPulseLibrary.manifest);
+    return plan.actions.length + ' proposals free about ' + fmtBytes(plan.potentialSavingBytes) + ' at '
+      + Math.round(s.minConfidence * 100) + ' percent confidence or higher, from ' + summary.itemCount
+      + ' demo items. ' + plural(plan.suppressed.count, 'lower confidence proposal') + ' holding '
+      + fmtBytes(plan.suppressed.bytes) + ' sit below this threshold.';
+  }
+
+  function judgeRules() {
+    const dry = NestPulseRules.dryRun(NestPulseRuleSet.rules, NestPulseSensorLogs.buildLogs());
+    const totalFires = dry.reports.reduce(function (sum, report) { return sum + report.fires; }, 0);
+    const kinds = {};
+    for (const conflict of dry.conflicts) { kinds[conflict.kind] = (kinds[conflict.kind] || 0) + 1; }
+    const tally = Object.keys(CONFLICT_LABELS).filter((kind) => kinds[kind])
+      .map((kind) => kinds[kind] + ' ' + CONFLICT_LABELS[kind].toLowerCase() + (kinds[kind] === 1 ? '' : 's'));
+    return totalFires + ' rule fires across ' + dry.logsCount + ' hourly demo samples. ' + dry.conflicts.length
+      + ' predicted conflict' + (dry.conflicts.length === 1 ? '' : 's') + (tally.length ? ' (' + tally.join(', ') + ')' : '')
+      + ' and ' + plural(dry.validation.length, 'validation note') + '.';
+  }
+
+  function judgeResilience(s) {
+    if (typeof NestPulseLab === 'undefined' || !NestPulseLab) {
+      return 'The Resilience Lab is not loaded on this page, so rebuild loss risk was not computed here.';
+    }
+    const compare = NestPulseLab.compareRaid({ drives: s.drives, driveTb: s.driveTb, berExp: s.berExp, rebuildMbps: s.rebuildMbps });
+    const risk = ['5', '6', '10'].map(function (level) {
+      const row = compare.rows.find(function (r) { return r.level === level; });
+      return row.label + ' ' + (row.ok && row.ureProbability !== null
+        ? fmtProbPercent(row.ureProbability)
+        : 'cannot be built with these drives');
+    });
+    const rollup = NestPulseLab.architectureRollup({ drives: s.drives, driveTb: s.driveTb, berExp: s.berExp, rebuildMbps: s.rebuildMbps });
+    const safest = rollup.storage.safest;
+    return 'Rebuild loss risk at ' + berClassLabel(s.berExp) + ' for ' + s.drives + ' x ' + s.driveTb + ' TB drives: '
+      + risk.join(', ') + '. Lowest of any level: ' + (safest
+        ? 'RAID ' + safest.level + ' at ' + fmtProbPercent(safest.ureProbability)
+        : 'none available') + '.';
+  }
+
+  function judgeAudit(s) {
+    if (typeof NestPulseLab === 'undefined' || !NestPulseLab) {
+      return { ok: null, text: 'The Resilience Lab is not loaded on this page, so the digest and self tests were not run here.' };
+    }
+    const state = {
+      drives: s.drives, driveTb: s.driveTb, berExp: s.berExp, rebuildMbps: s.rebuildMbps,
+      ramGb: s.ramGb, tokens: s.tokens, panel: 'resilience',
+    };
+    const out = NestPulseLab.selfTests();
+    const report = NestPulseLab.reportFor(state);
+    const intact = NestPulseLab.verifyReport(report.json);
+    const tampered = NestPulseLab.tamperDemo(state);
+    const failed = out.results.filter(function (r) { return !r.ok; });
+    return {
+      ok: out.passed === out.total && intact.ok && tampered.detected,
+      text: out.passed + ' of ' + out.total + ' deterministic checks pass' + (failed.length ? ' (first to fail: ' + failed[0].name + ')' : '')
+        + '. The report digest ' + report.sha256.slice(0, 16) + '... ' + (intact.ok ? 'verifies' : 'does not verify')
+        + ', and moving one field gives ' + tampered.tamperedDigest.slice(0, 16) + '..., which the check '
+        + (tampered.detected ? 'catches' : 'misses') + '.',
+    };
+  }
+
+  function initJudge() {
+    const button = $('judge-run');
+    const clock = $('judge-clock');
+    const status = $('judge-status');
+    const proof = $('judge-proof');
+    const verdict = $('judge-verdict');
+    const verdictLed = $('judge-verdict-led');
+    const verdictText = $('judge-verdict-text');
+    const list = $('judge-steps');
+
+    const rows = JUDGE_NAMES.map(function (name) {
+      const row = el('li', 'judge-step');
+      row.setAttribute('data-state', 'wait');
+      const lamp = el('i', 'led led-dim');
+      lamp.setAttribute('aria-hidden', 'true');
+      row.appendChild(lamp);
+      row.appendChild(el('span', 'judge-name', name));
+      row.appendChild(el('span', 'judge-value', ''));
+      list.appendChild(row);
+      return row;
+    });
+
+    let run = 0;
+    let active = false;
+    let timers = [];
+    let shown = 0;
+    let audit = null;
+
+    function setRow(index, state, value) {
+      const row = rows[index];
+      row.setAttribute('data-state', state);
+      row.children[0].className = judgeLedClass(state);
+      if (value !== undefined) { row.children[2].textContent = value; }
+    }
+
+    function stopClock() {
+      timers.forEach(function (t) { clearTimeout(t); });
+      timers = [];
+      clock.textContent = '';
+    }
+
+    function finish() {
+      active = false;
+      stopClock();
+      button.textContent = 'Run 30s Judge Demo';
+      proof.setAttribute('aria-busy', 'false');
+      const failed = [];
+      rows.forEach(function (row, index) {
+        if (row.getAttribute('data-state') === 'now') { setRow(index, 'done'); }
+        if (row.getAttribute('data-state') === 'no' && index < JUDGE_MOVES - 1) { failed.push(JUDGE_NAMES[index]); }
+      });
+      const kept = failed.length === 0 && audit !== null && audit.ok === true;
+      let text;
+      if (kept) {
+        text = 'Verdict: every move above was computed just now by the shared math modules on the values this page holds, and the self tests and the report digest agree with it.';
+      } else {
+        const reasons = [];
+        if (failed.length) { reasons.push(failed.join(', ') + ' reported a problem on the current inputs.'); }
+        if (audit === null) { reasons.push('The last move has not finished.'); }
+        else if (audit.ok === false) { reasons.push(audit.text); }
+        else { reasons.push('The Resilience Lab is not loaded, so rebuild risk and the digest checks were skipped.'); }
+        text = 'Verdict: needs a look. ' + reasons.join(' ');
+      }
+      verdict.hidden = false;
+      verdict.setAttribute('data-state', kept ? 'yes' : 'no');
+      verdictLed.className = judgeLedClass(kept ? 'done' : 'no');
+      verdictText.textContent = text;
+      status.textContent = 'Finished. Every number above was computed on this page just now.';
+    }
+
+    function move(index) {
+      if (!active) { return; }
+      if (index < JUDGE_MOVES - 1) {
+        const s = judgeInputs();
+        const work = [judgeStorage, judgeMemory, judgeTidy, judgeRules, judgeResilience][index];
+        try {
+          setRow(index, 'done', work(s));
+        } catch (err) {
+          setRow(index, 'no', 'This move could not be computed: ' + String(err && err.message ? err.message : err));
+        }
+        status.textContent = 'Move ' + (index + 1) + ' of ' + JUDGE_MOVES + ' is on the page. Next one in five seconds.';
+        shown = index + 1;
+        return;
+      }
+      setRow(index, 'now', 'Running the deterministic self tests and verifying the report digest.');
+      audit = judgeAudit(judgeInputs());
+      setRow(index, audit.ok === false ? 'no' : 'done', audit.text);
+      shown = index + 1;
+      finish();
+    }
+
+    function jump() {
+      if (shown >= JUDGE_MOVES) { return; }
+      stopClock();
+      for (let index = shown; index < JUDGE_MOVES; index += 1) { move(index); }
+    }
+
+    button.addEventListener('click', function () {
+      if (active) { jump(); return; }
+      run += 1;
+      active = true;
+      shown = 0;
+      audit = null;
+      const current = run;
+      const totalSeconds = JUDGE_MOVES * (JUDGE_GAP_MS / 1000);
+      rows.forEach(function (row, index) { setRow(index, 'wait', ''); });
+      verdict.hidden = true;
+      verdict.setAttribute('data-state', 'wait');
+      proof.setAttribute('aria-busy', 'true');
+      button.textContent = 'Skip to the verdict';
+      status.textContent = 'Running. Move 1 of ' + JUDGE_MOVES + ' is being computed.';
+      for (let index = 0; index < JUDGE_MOVES; index += 1) {
+        timers.push(setTimeout(function () { move(index); }, index * JUDGE_GAP_MS));
+      }
+      for (let second = 1; second < totalSeconds; second += 1) {
+        timers.push(setTimeout(function () {
+          if (active && current === run) { clock.textContent = (totalSeconds - second) + ' seconds left'; }
+        }, second * 1000));
+      }
+    });
+  }
+
   /* ------------------------------- Page chrome ------------------------------ */
 
   function initReveal() {
@@ -1073,5 +1342,6 @@
   safeInit('rules', initRules);
   safeInit('insights', initInsights);
   safeInit('resilience', initResilience);
+  safeInit('judge', initJudge);
   safeInit('reveal', initReveal);
 })();

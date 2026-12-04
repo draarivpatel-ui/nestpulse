@@ -11,6 +11,17 @@ NestPulse is an offline service bench for planning a personal home NAS, combinin
 
 ## 60-second judge demo script
 
+**One click, 30 seconds.** The problem statement sits at the top of the page: planning a home NAS means juggling drive capacity, memory budgets, photo cleanup, automation clashes and rebuild risk in separate calculators and forum posts, with none of them showing their arithmetic. Under it, press **Run 30s Judge Demo** once. The **Live proof** card fills in one move every five seconds, and every line is computed by the shipped math modules on the values the page already holds, so the proof changes when the controls above it change:
+
+1. **Storage Doctor.** RAID 5 and RAID 6 usable space, efficiency and rebuild time for the drives on the page.
+2. **Memory Fit.** How many catalog entries fit the current budget and context, and the largest one that fits with the share of the budget it uses.
+3. **Tidy Plans.** Proposals, reclaimable bytes and the lower confidence proposals still hidden at the current threshold.
+4. **Rule Forge.** Rule fires across the demo logs, predicted conflicts by kind, and validation notes.
+5. **Resilience and URE Lab.** Rebuild loss risk for RAID 5, 6 and 10 at the drive error rate class in use, and the lowest risk of any level.
+6. **Digest and self tests.** The deterministic self test count, whether the report digest verifies, and the different digest one moved field produces.
+
+The card closes with a verdict computed from those six moves. A second press on the button jumps straight to the verdict. The card is a polite live region, so a screen reader hears each move as it lands. The manual walk-through below covers the same ground for anyone who wants to drive the page by hand.
+
 **0 to 8 seconds - Orientation.** Open the live demo. Point to the **Offline Demo** pill, the module index, and the spec strip: the page runs offline, has zero dependencies, uses synthetic data, and is MIT licensed.
 
 **8 to 18 seconds - Storage Doctor.** The starting state is **Drives** 4, **Drive size** 8 TB, and **Rebuild speed** 250 MB per second. Change the drive count or speed. The RAID cards update usable space, raw capacity, efficiency, fault tolerance, and rebuild windows, while the footnote explains TB versus TiB and the single stream rebuild assumption.
@@ -55,6 +66,7 @@ Another challenge was keeping the page rigorous while staying dependency free. T
 - The resilience lab stamps JSON, CSV, and Markdown exports with one canonical SHA-256 digest.
 - Bookmarked state uses a whitelisted fail-closed hash codec.
 - The test suite includes math, invariant, regression, accessibility, compliance, and live DOM interaction coverage.
+- A one-button 30 second judge demo sits above the fold. It calls the same math modules as the panels, reports real computed results in a polite live region, and ends with a verdict that follows the page inputs.
 
 ## What we learned
 

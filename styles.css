@@ -263,6 +263,134 @@ section, header, footer, main {
   font-size: 1.05rem;
 }
 
+.hero .hero-lede {
+  margin-top: 0;
+}
+
+.hero-problem {
+  margin: 0 0 0.9rem;
+  max-width: 56ch;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--accent);
+  color: var(--ink);
+  font-size: 1.08rem;
+  font-weight: 560;
+  line-height: 1.5;
+}
+
+/* ------------------------------ Judge demo ------------------------------- */
+
+.judge {
+  margin: 0 0 1.8rem;
+}
+
+.judge-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.judge-run {
+  font-size: 0.95rem;
+  padding: 0.7rem 1.3rem;
+}
+
+.judge-clock {
+  color: var(--faint);
+  font-size: 0.78rem;
+}
+
+.judge-clock:empty {
+  display: none;
+}
+
+.judge-note {
+  margin: 0.6rem 0 0;
+  max-width: 60ch;
+  color: var(--faint);
+  font-size: 0.82rem;
+}
+
+.judge-proof {
+  margin-top: 1rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--slab);
+}
+
+.judge-proof h2 {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.judge-status {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.judge-steps {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.judge-step {
+  display: grid;
+  grid-template-columns: auto minmax(7rem, 13rem) minmax(0, 1fr);
+  gap: 0.15rem 0.9rem;
+  align-items: baseline;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--line);
+  opacity: 0.55;
+}
+
+.judge-step[data-state="now"],
+.judge-step[data-state="done"] {
+  opacity: 1;
+}
+
+.judge-step[data-state="now"] .judge-name {
+  color: var(--accent);
+}
+
+.judge-name {
+  font-weight: 640;
+}
+
+.judge-value {
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: break-word;
+}
+
+.judge-verdict {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0;
+  font-size: 1.02rem;
+  font-weight: 660;
+}
+
+.judge-verdict[hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .judge-step {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .judge-value {
+    grid-column: 2;
+  }
+}
+
 .module-index {
   list-style: none;
   margin: 0 0 1.6rem;

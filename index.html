@@ -42,7 +42,22 @@
       <div class="hero-grid">
         <div class="hero-copy">
           <h1 id="hero-h">The service bench for a <em>personal home NAS</em></h1>
+          <p class="hero-problem">Planning a home NAS means juggling drive capacity, memory budgets, photo cleanup, automation clashes and rebuild risk in separate calculators and forum posts, with none of them showing their arithmetic.</p>
           <p class="hero-lede">NestPulse is a browser workbench for planning a personal home NAS. Five planning modules and an insights view cover capacity math, memory fitting, cleanup proposals, automation conflicts, and rebuild URE risk. Every number is computed in this tab, every dataset is a labeled demo, and nothing ever leaves the page.</p>
+
+          <section class="judge" aria-labelledby="judge-title">
+            <div class="judge-bar">
+              <button id="judge-run" type="button" class="judge-run" aria-describedby="judge-note">Run 30s Judge Demo</button>
+              <span id="judge-clock" class="judge-clock mono" aria-hidden="true"></span>
+            </div>
+            <p id="judge-note" class="judge-note">One press and the bench works through its own math on the values already on the page, one move every five seconds. Press again to jump straight to the verdict.</p>
+            <div id="judge-proof" class="judge-proof" role="region" aria-labelledby="judge-title" aria-live="polite" aria-busy="false">
+              <h2 id="judge-title">Live proof</h2>
+              <p id="judge-status" class="judge-status">Nothing has been computed yet. Each move lands here the moment the bench finishes it.</p>
+              <ol id="judge-steps" class="judge-steps"></ol>
+              <p id="judge-verdict" class="judge-verdict" data-state="wait" hidden><i id="judge-verdict-led" class="led led-dim" aria-hidden="true"></i><span id="judge-verdict-text"></span></p>
+            </div>
+          </section>
 
           <ul class="module-index" aria-label="The five modules">
             <li>
